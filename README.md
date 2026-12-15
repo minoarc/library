@@ -1,0 +1,55 @@
+# Minoarc library
+
+The shared browser code that every Minoarc page on minoarc.com uses the same
+way: the [tracker](https://github.com/minoarc/tracker), [sprites](https://github.com/minoarc/sprites)
+and the studio to come. Code goes here once two or more of those repositories
+need it; until then it stays in the repository that uses it.
+
+**Live:** https://minoarc.com/library/
+
+## The project
+
+A Node project with no dependencies (Node 24.22.1 or later):
+
+| Path | What it is |
+| --- | --- |
+| `src/minoarc-store.js` | the shared IndexedDB `minoarc` (projects and their files), as `globalThis.MinoarcStore` |
+| `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
+| `docs/projects.md` | the browser projects contract the store follows |
+| `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
+| `scripts/build.mjs` | builds `dist/`: every `src/` file copied unchanged, `index.html` and `files.json` |
+| `scripts/serve.mjs` | serves `dist/` on `127.0.0.1` |
+| `test/` | the tests, run by CI on every push and pull request |
+
+Each file in `src/` is a classic script that sets one global, so a page can
+inline it at build time or load it with a plain `<script>` tag, and Node can
+import it once for its side effect.
+
+## Using a file
+
+The copy in this repository is the one that is edited. A Minoarc repository
+either loads the published file:
+
+```html
+<script src="https://minoarc.com/library/zip.js"></script>
+```
+
+or keeps a copy that must match the published one byte for byte. The
+checksums are on the page and in https://minoarc.com/library/files.json.
+
+## Commands
+
+```sh
+npm test           # the tests
+npm run build      # dist/
+npm run serve      # http://127.0.0.1:8000/
+```
+
+## Publishing
+
+`.github/workflows/pages.yml` tests every push and pull request and publishes
+`main` to GitHub Pages, served at https://minoarc.com/library/.
+
+## Licence
+
+GPL-3.0-only, see `LICENSE`.
