@@ -15,6 +15,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | --- | --- |
 | `src/minoarc-store.js` | the shared IndexedDB `minoarc` (projects and their files), as `globalThis.MinoarcStore` |
 | `src/minoarc-picker.js` | the project picker a page shows when its address names no project: the projects in this browser to pick from, or a new one, as `globalThis.MinoarcPicker` |
+| `src/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
 | `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
@@ -22,9 +23,10 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `scripts/serve.mjs` | serves `dist/` on `127.0.0.1` |
 | `test/` | the tests, run by CI on every push and pull request |
 
-Each file in `src/` is a classic script that sets one global, so a page can
+Each `.js` file in `src/` is a classic script that sets one global, so a page can
 inline it at build time or load it with a plain `<script>` tag, and Node can
-import it once for its side effect.
+import it once for its side effect. Each `.mjs` file is an ES module, for code
+that Node tools such as the converters import as well as the page builds.
 
 ## Using a file
 

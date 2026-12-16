@@ -10,7 +10,7 @@ import { build } from '../scripts/build.mjs';
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'minoarc-library-'));
 try {
   const list = build(out);
-  const src = fs.readdirSync(new URL('../src/', import.meta.url)).filter((n) => n.endsWith('.js'));
+  const src = fs.readdirSync(new URL('../src/', import.meta.url)).filter((n) => n.endsWith('.js') || n.endsWith('.mjs'));
   for (const name of src) {
     const a = fs.readFileSync(new URL('../src/' + name, import.meta.url)), b = fs.readFileSync(path.join(out, name));
     assert.ok(a.equals(b), `${name} is not copied byte for byte`);

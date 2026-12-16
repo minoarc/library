@@ -4,7 +4,7 @@
 //
 //     node scripts/build.mjs [out dir]        (npm run build)
 //
-// Every src/*.js is copied to the out dir unchanged, byte for byte, so a
+// Every src/*.js and src/*.mjs is copied to the out dir unchanged, byte for byte, so a
 // Minoarc page can load https://minoarc.com/library/<file>.js or copy it.
 // docs/*.md are copied as they are, and page/index.html gets the list of
 // files with their size and SHA-256, so a copy in another repository can be
@@ -34,8 +34,8 @@ function firstSentence(text) {
 export function files() {
   const list = [];
   for (const dir of ['src', 'docs']) {
-    const ext = dir === 'src' ? '.js' : '.md';
-    for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((n) => n.endsWith(ext)).sort()) {
+    const exts = dir === 'src' ? ['.js', '.mjs'] : ['.md'];
+    for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((n) => exts.some((e) => n.endsWith(e))).sort()) {
       const bytes = fs.readFileSync(path.join(ROOT, dir, name));
       const text = bytes.toString('utf8');
       // The summary: a script's first sentence in its opening comment, a document's first heading.
