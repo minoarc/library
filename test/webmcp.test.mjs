@@ -25,7 +25,11 @@ const img = mcpContent({ width: 2, dataUrl: 'data:image/png;base64,QUJD' });
 assert.deepEqual(img.content[0], { type: 'image', data: 'QUJD', mimeType: 'image/png' });
 assert.deepEqual(img.structuredContent, { width: 2 });
 assert.equal(JSON.parse(img.content[1].text).width, 2);
-console.log('ok mcpContent: JSON text, and a PNG data URL as an image item');
+const b64 = mcpContent({ png: 'QUJD', width: 3 });
+assert.deepEqual(b64, { content: [{ type: 'image', data: 'QUJD', mimeType: 'image/png' }, { type: 'text', text: '{"width":3}' }], structuredContent: { width: 3 } });
+assert.equal(mcpContent({ dataUrl: 'data:text/plain,hi' }).content[0].type, 'text', 'only a PNG data URL is a picture');
+assert.deepEqual(mcpContent(null), { content: [{ type: 'text', text: 'null' }], structuredContent: null });
+console.log('ok mcpContent: JSON text, and a PNG data URL or base64 png as an image item');
 
 // toolManager comes first, with the draft's shape
 {
