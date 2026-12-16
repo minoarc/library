@@ -14,6 +14,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | Path | What it is |
 | --- | --- |
 | `src/minoarc-store.js` | the shared IndexedDB `minoarc` (projects and their files), as `globalThis.MinoarcStore` |
+| `src/minoarc-picker.js` | the project picker a page shows when its address names no project: the projects in this browser to pick from, or a new one, as `globalThis.MinoarcPicker` |
 | `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
