@@ -22,10 +22,12 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
 | `src/base64.mjs` | bytes to base64 and back, also from a data URL, the same in the browser and in Node, as an ES module (`bytesToBase64`, `base64ToBytes`) |
 | `src/kinds.mjs` | the kinds of file a project holds (songs, graphics), which app edits each, and the addresses that open a file in its app, as an ES module with no browser API (`KINDS`, `kindOfFileName`, `fileAddress`, `readAddress`, `appUrl`) |
+| `src/text.mjs` | small text helpers, as an ES module with no browser API: HTML escaping, counted nouns, file sizes and dates (`escapeHtml`, `plural`, `formatSize`, `formatDate`, `formatAgo`) |
+| `src/minoarc-theme.css` | the shared look: the palette in dark and light, the page frame, header and logo, buttons (green adds, blue edits, red deletes), side panels, headings, dialogs and the footer; a page inlines it before its own CSS |
 | `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
-| `scripts/build.mjs` | builds `dist/`: every `src/` file copied unchanged, `index.html` and `files.json` |
+| `scripts/build.mjs` | builds `dist/`: every `src/` file (`.js`, `.mjs`, `.css`) copied unchanged, `index.html` and `files.json` |
 | `scripts/serve.mjs` | serves `dist/` on `127.0.0.1` |
 | `test/` | the tests, run by CI on every push and pull request |
 

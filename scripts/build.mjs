@@ -4,7 +4,7 @@
 //
 //     node scripts/build.mjs [out dir]        (npm run build)
 //
-// Every src/*.js and src/*.mjs is copied to the out dir unchanged, byte for byte, so a
+// Every src/*.js, src/*.mjs and src/*.css is copied to the out dir unchanged, byte for byte, so a
 // Minoarc page can load https://minoarc.com/library/<file>.js or copy it.
 // docs/*.md are copied as they are, and page/index.html gets the list of
 // files with their size and SHA-256, so a copy in another repository can be
@@ -18,12 +18,21 @@ import { fileURLToPath } from 'url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));   // scripts/ is one below the root
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// The opening comment of a script, after the licence line, up to its first full stop.
+// The opening comment of a script or style sheet (// lines, or /* */ blocks),
+// after the licence line, up to its first full stop.
 function firstSentence(text) {
   const lines = [];
-  for (const l of text.split('\n')) {
-    if (!l.startsWith('//')) break;
-    if (!l.includes('SPDX-License-Identifier')) lines.push(l.replace(/^\/\/ ?/, ''));
+  if (text.startsWith('/*')) {
+    for (const m of text.matchAll(/\/\*([\s\S]*?)\*\//g)) {
+      if (m.index !== 0 && text.slice(0, m.index).trim().replace(/\/\*[\s\S]*?\*\//g, '').trim()) break;
+      if (!m[1].includes('SPDX-License-Identifier')) lines.push(...m[1].split('\n').map((l) => l.trim()).filter(Boolean));
+      if (lines.length) break;
+    }
+  } else {
+    for (const l of text.split('\n')) {
+      if (!l.startsWith('//')) break;
+      if (!l.includes('SPDX-License-Identifier')) lines.push(l.replace(/^\/\/ ?/, ''));
+    }
   }
   const all = lines.join(' ');
   const m = all.match(/^.*?\.(?=\s|$)/);
@@ -34,11 +43,11 @@ function firstSentence(text) {
 export function files() {
   const list = [];
   for (const dir of ['src', 'docs']) {
-    const exts = dir === 'src' ? ['.js', '.mjs'] : ['.md'];
+    const exts = dir === 'src' ? ['.js', '.mjs', '.css'] : ['.md'];
     for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((n) => exts.some((e) => n.endsWith(e))).sort()) {
       const bytes = fs.readFileSync(path.join(ROOT, dir, name));
       const text = bytes.toString('utf8');
-      // The summary: a script's first sentence in its opening comment, a document's first heading.
+      // The summary: a script's or style sheet's first sentence in its opening comment, a document's first heading.
       const summary = dir === 'src' ? firstSentence(text) : (text.match(/^# (.+)$/m) || [, ''])[1];
       list.push({ name, dir, bytes, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), summary });
     }
