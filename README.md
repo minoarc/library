@@ -1,7 +1,7 @@
 # Minoarc library
 
 The shared browser code that every Minoarc page on minoarc.com uses the same
-way: the [tracker](https://github.com/minoarc/tracker), [Pixel](https://github.com/minoarc/pixel)
+way: the [tracker](https://github.com/minoarc/tracker), [Pixels](https://github.com/minoarc/pixels)
 and the studio to come. Code goes here once two or more of those repositories
 need it; until then it stays in the repository that uses it.
 
