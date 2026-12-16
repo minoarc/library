@@ -19,6 +19,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/webmcp.mjs` | offers an app's tool table to AI agents in the browser through WebMCP (each of its three forms so far), and turns a tool's result into MCP content, as an ES module with no browser globals, so the Node MCP servers use it too (`registerWebMcp`, `mcpContent`) |
 | `src/minoarc-picker.js` | the project picker a page shows when its address names no project: the projects in this browser to pick from, or a new one, as `globalThis.MinoarcPicker` |
 | `src/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
+| `src/base64.mjs` | bytes to base64 and back, also from a data URL, the same in the browser and in Node, as an ES module (`bytesToBase64`, `base64ToBytes`) |
 | `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
