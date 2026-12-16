@@ -11,19 +11,20 @@ repositories on the same day.
 
 A **project** is a named folder of work kept in the browser. It holds any
 number of **files**: songs (`.rsng`, made in Voices) and graphics
-(`.rgfx`, made in the studio), and later other kinds. A project made in
-Voices shows up in the studio and the other way round.
+(`.rgfx`, made in Pixels), and later other kinds. A project made in one page
+shows up in every other one. The kinds, and the app that edits each, are
+listed once, in `src/kinds.mjs` (`KINDS`).
 
 ```
 IndexedDB "minoarc"  (on minoarc.com, shared by every Minoarc page)
 ├── projects   { id, name, created, updated }
 └── files      { id, project, kind, name, fileName, bytes, dirty, view, handle, created, updated }
-                 kind: "song" (.rsng, Voices) | "graphics" (.rgfx, studio) | …
+                 kind: "song" (.rsng, Voices) | "graphics" (.rgfx, Pixels) | …
 
 https://minoarc.com/voices/                         → pick or make a project
 https://minoarc.com/voices/?project=k3x9q2fa        → its newest song
 https://minoarc.com/voices/?project=k3x9q2fa&song=7mwd4c1z
-https://minoarc.com/studio/?project=k3x9q2fa&graphics=p0v8n6ts
+https://minoarc.com/pixels/?project=k3x9q2fa&graphics=p0v8n6ts
 ```
 
 ## Storage
@@ -94,7 +95,8 @@ browser.
 Every page shows the same dialog: `src/minoarc-picker.js` in minoarc/library,
 `MinoarcPicker.ask({ kind, one, many, unknown })`, which resolves with the
 project picked or made (Voices: `kind: 'song'`, `one: 'song'`, `many: 'songs'`;
-Pixels: `kind: 'graphics'`, `one: 'graphics file'`, `many: 'graphics files'`).
+Pixels: `kind: 'graphics'`, `one: 'graphics file'`, `many: 'graphics files'`;
+the nouns are `KINDS[kind].one` and `.many` in `src/kinds.mjs`).
 
 Renaming, deleting, exporting and importing projects belong to the project
 manager, https://minoarc.com/studio/; the editors only pick or make one.
@@ -105,7 +107,11 @@ The address is kept up to date with `history.replaceState`, so a reload, a
 bookmark or a second tab lands in the same place:
 
 - Voices: `?project=<id>&song=<id>`
-- the studio: `?project=<id>&graphics=<id>`
+- Pixels: `?project=<id>&graphics=<id>`
+
+`src/kinds.mjs` writes and reads these: `fileAddress(kind, project, file,
+search)`, `readAddress(kind, search)`, and `appUrl(kind, { project, file })`
+for a link to another page.
 
 With a project but no file id, the page opens the project's newest file of its
 kind, or makes a new one when there is none. The project's name is shown in the

@@ -21,6 +21,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/minoarc-files.js` | files on the person's disk, for the browser only: save through the save dialog (over the file opened, else a download, also when the dialog may not be used here), open through the open dialog (else the page's file input), and files dropped on the page, as `globalThis.MinoarcFiles` (`save`, `open`, `download`, `onDrop`) |
 | `src/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
 | `src/base64.mjs` | bytes to base64 and back, also from a data URL, the same in the browser and in Node, as an ES module (`bytesToBase64`, `base64ToBytes`) |
+| `src/kinds.mjs` | the kinds of file a project holds (songs, graphics), which app edits each, and the addresses that open a file in its app, as an ES module with no browser API (`KINDS`, `kindOfFileName`, `fileAddress`, `readAddress`, `appUrl`) |
 | `src/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
