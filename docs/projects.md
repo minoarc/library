@@ -13,7 +13,7 @@ A **project** is a named folder of work kept in the browser. It holds any
 number of **files**: songs (`.rsng`, made in Voices) and graphics
 (`.rgfx`, made in Pixels), and later other kinds. A project made in one page
 shows up in every other one. The kinds, and the app that edits each, are
-listed once, in `src/kinds.mjs` (`KINDS`).
+listed once, in `src/core/kinds.mjs` (`KINDS`).
 
 ```
 IndexedDB "minoarc"  (on minoarc.com, shared by every Minoarc page)
@@ -92,11 +92,11 @@ name and the button only. It cannot be closed any other way. With an unknown
 `project` in the address, the same dialog says that project is not in this
 browser.
 
-Every page shows the same dialog: `src/minoarc-picker.js` in minoarc/library,
+Every page shows the same dialog: `src/browser/minoarc-picker.js` in minoarc/library,
 `MinoarcPicker.ask({ kind, one, many, unknown })`, which resolves with the
 project picked or made (Voices: `kind: 'song'`, `one: 'song'`, `many: 'songs'`;
 Pixels: `kind: 'graphics'`, `one: 'graphics file'`, `many: 'graphics files'`;
-the nouns are `KINDS[kind].one` and `.many` in `src/kinds.mjs`).
+the nouns are `KINDS[kind].one` and `.many` in `src/core/kinds.mjs`).
 
 Renaming, deleting, exporting and importing projects belong to the project
 manager, https://minoarc.com/studio/; the editors only pick or make one.
@@ -109,7 +109,7 @@ bookmark or a second tab lands in the same place:
 - Voices: `?project=<id>&song=<id>`
 - Pixels: `?project=<id>&graphics=<id>`
 
-`src/kinds.mjs` writes and reads these: `fileAddress(kind, project, file,
+`src/core/kinds.mjs` writes and reads these: `fileAddress(kind, project, file,
 search)`, `readAddress(kind, search)`, and `appUrl(kind, { project, file })`
 for a link to another page.
 

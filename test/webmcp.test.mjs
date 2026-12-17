@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/webmcp.mjs: each WebMCP form with fake browser objects, and mcpContent.
 import assert from 'assert/strict';
-import { mcpContent, registerWebMcp } from '../src/webmcp.mjs';
+import { mcpContent, registerWebMcp } from '../src/core/webmcp.mjs';
 
 // A small tool table: one reading tool, one changing tool, one that draws.
 const calls = [];

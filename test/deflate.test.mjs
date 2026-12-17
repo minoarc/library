@@ -2,7 +2,7 @@
 // src/deflate.mjs: checked against Node's own zlib.
 import assert from 'assert/strict';
 import zlib from 'zlib';
-import { adler32, inflate, inflateRaw, zlibInflate, gunzip, isGzip, deflate, zlibDeflate } from '../src/deflate.mjs';
+import { adler32, inflate, inflateRaw, zlibInflate, gunzip, isGzip, deflate, zlibDeflate } from '../src/core/deflate.mjs';
 
 const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
 let seed = 1;

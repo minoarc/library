@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/minoarc-picker.js: what the project picker says, without a page.
 import assert from 'assert/strict';
-import '../src/minoarc-picker.js';
+import '../src/browser/minoarc-picker.js';
 
 const { texts } = globalThis.MinoarcPicker;
 const date = (t) => `day ${t}`;

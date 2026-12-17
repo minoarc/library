@@ -3,7 +3,7 @@
 import assert from 'assert/strict';
 import fs from 'fs';
 
-const css = fs.readFileSync(new URL('../src/minoarc-theme.css', import.meta.url), 'utf8');
+const css = fs.readFileSync(new URL('../src/browser/minoarc-theme.css', import.meta.url), 'utf8');
 const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
 assert.equal((bare.match(/{/g) || []).length, (bare.match(/}/g) || []).length, 'braces balance');
 assert.ok(!/<\/style/i.test(css), 'no end of a style element, so it can be inlined');

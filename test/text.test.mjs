@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/text.mjs: escaping, counted nouns, sizes and dates.
 import assert from 'assert/strict';
-import { escapeHtml, formatAgo, formatDate, formatSize, plural } from '../src/text.mjs';
+import { escapeHtml, formatAgo, formatDate, formatSize, plural } from '../src/core/text.mjs';
 
 assert.equal(escapeHtml(`<a href="x" title='y'>&</a>`), '&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;');
 assert.equal(escapeHtml(42), '42');
