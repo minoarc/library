@@ -128,6 +128,8 @@ try {
   put('page/index.html', '<script>/*JS*/</script><style>/*CSS*/</style>');
   assert.equal(fillPage(app, 'page/index.html', [['/*JS*/', 'a("</script>")'], ['/*CSS*/', () => 'b{}']]), '<script>a("<\\/script>")</script><style>b{}</style>');
   assert.throws(() => fillPage(app, 'page/index.html', [['/*NONE*/', '']]), /page\/index\.html must hold \/\*NONE\*\/ once/);
+  put('page/mark.html', '<h1><!--LOGO--></h1>');
+  assert.equal(fillPage(app, 'page/mark.html', [['<!--LOGO-->', '<svg></svg>', 'html']]), '<h1><svg></svg></h1>', 'markup goes in as it is');
   const lib = path.join(app, 'library');
   put('library/core/b.mjs', 'export const B = 3;\n'); put('library/browser/s.js', 's'); put('lib/old.js', 'old');
   assert.deepEqual(compareLibrary(app, lib, ['core/b.mjs', 'browser/s.js']).map((r) => [r.lib, !!r.same, !!r.stray]),
