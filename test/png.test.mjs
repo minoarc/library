@@ -2,8 +2,8 @@
 // src/png.mjs: every kind of PNG read back pixel for pixel (made here with
 // Node's zlib), and PNGs written and read back.
 import zlib from 'zlib';
-import { crc32 } from '../src/chunks.mjs';
-import { decodePng, encodePng, isPng, PNG_SIGNATURE } from '../src/png.mjs';
+import { crc32 } from '../src/core/chunks.mjs';
+import { decodePng, encodePng, isPng, PNG_SIGNATURE } from '../src/core/png.mjs';
 
 const S = { crc32, decodePng, encodePng };
 let checks = 0, failed = 0;

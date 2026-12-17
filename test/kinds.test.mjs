@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/kinds.mjs: the file kinds and the addresses of their apps.
 import assert from 'assert/strict';
-import { KINDS, MINOARC_SITE, appUrl, fileAddress, kindOfFileName, readAddress } from '../src/kinds.mjs';
+import { KINDS, MINOARC_SITE, appUrl, fileAddress, kindOfFileName, readAddress } from '../src/core/kinds.mjs';
 
 assert.deepEqual(Object.keys(KINDS), ['song', 'graphics']);
 assert.equal(KINDS.song.app, 'voices');

@@ -4,8 +4,14 @@
 //
 //     node scripts/build.mjs [out dir]        (npm run build)
 //
-// Every src/*.js, src/*.mjs and src/*.css is copied to the out dir unchanged, byte for byte, so a
-// Minoarc page can load https://minoarc.com/library/<file>.js or copy it.
+// The source is in two parts, published as two folders:
+//   src/core/     plain ES modules with no browser API, for pages and Node alike
+//                 (https://minoarc.com/library/core/<file>.mjs)
+//   src/browser/  what needs a browser: the DOM, IndexedDB, the file dialogs,
+//                 CompressionStream, and the shared style sheet
+//                 (https://minoarc.com/library/browser/<file>)
+// Every .js, .mjs and .css file in them is copied to the out dir unchanged, byte for byte, so a
+// Minoarc page can load it or copy it.
 // docs/*.md are copied as they are, and page/index.html gets the list of
 // files with their size and SHA-256, so a copy in another repository can be
 // checked against the published one.
@@ -40,18 +46,21 @@ function firstSentence(text) {
 }
 
 // The files the library publishes: [{ name, dir, bytes, sha256, summary }], sorted by name.
+export const PARTS = ['core', 'browser'];
+
 export function files() {
   const list = [];
-  for (const dir of ['src', 'docs']) {
-    const exts = dir === 'src' ? ['.js', '.mjs', '.css'] : ['.md'];
-    for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((n) => exts.some((e) => n.endsWith(e))).sort()) {
-      const bytes = fs.readFileSync(path.join(ROOT, dir, name));
-      const text = bytes.toString('utf8');
-      // The summary: a script's or style sheet's first sentence in its opening comment, a document's first heading.
-      const summary = dir === 'src' ? firstSentence(text) : (text.match(/^# (.+)$/m) || [, ''])[1];
-      list.push({ name, dir, bytes, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), summary });
-    }
-  }
+  const add = (dir, name, summarise) => {
+    const bytes = fs.readFileSync(path.join(ROOT, dir, name));
+    const text = bytes.toString('utf8');
+    list.push({ name: dir === 'docs' ? name : path.posix.join(path.basename(dir), name), dir, bytes, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), summary: summarise(text) });
+  };
+  // The summary: a script's or style sheet's first sentence in its opening comment, a document's first heading.
+  for (const part of PARTS)
+    for (const name of fs.readdirSync(path.join(ROOT, 'src', part)).filter((n) => /\.(m?js|css)$/.test(n)).sort()) add(path.join('src', part), name, firstSentence);
+  for (const name of fs.readdirSync(path.join(ROOT, 'docs')).filter((n) => n.endsWith('.md')).sort()) add('docs', name, (t) => (t.match(/^# (.+)$/m) || [, ''])[1]);
+  const stray = fs.readdirSync(path.join(ROOT, 'src')).filter((n) => !PARTS.includes(n));
+  if (stray.length) throw new Error(`src/ holds only core/ and browser/, not ${stray.join(', ')}`);
   return list;
 }
 
@@ -64,7 +73,7 @@ export function build(out) {
   html = html.replace('<!--FILES-->', () => rows);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const f of list) fs.writeFileSync(path.join(out, f.name), f.bytes);
+  for (const f of list) { fs.mkdirSync(path.dirname(path.join(out, f.name)), { recursive: true }); fs.writeFileSync(path.join(out, f.name), f.bytes); }
   fs.writeFileSync(path.join(out, 'index.html'), html);
   fs.writeFileSync(path.join(out, 'files.json'), JSON.stringify(list.map(({ name, bytes, sha256 }) => ({ name, size: bytes.length, sha256 })), null, 2) + '\n');
   return list;

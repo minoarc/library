@@ -10,7 +10,7 @@ globalThis.document = {
   addEventListener: (t, f) => { (listeners[t] ||= []).push(f); },
   removeEventListener: (t, f) => { listeners[t] = listeners[t].filter((g) => g !== f); },
 };
-await import('../src/minoarc-files.js');
+await import('../src/browser/minoarc-files.js');
 const F = globalThis.MinoarcFiles;
 const bytes = Uint8Array.of(1, 2, 3);
 const err = (name) => Object.assign(new Error(name), { name });

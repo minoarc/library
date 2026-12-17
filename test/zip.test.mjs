@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/zip.js: archives written by zip() read back the same, and damage is caught.
 import assert from 'assert/strict';
-import '../src/zip.js';
+import '../src/browser/zip.js';
 
 const Z = globalThis.MinoarcZip;
 const enc = new TextEncoder();

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/chunks.mjs: CRC-32, the chunk container and the text helpers.
 import assert from 'assert/strict';
-import { crc32, readChunks, writeChunks, FormatError, textBytes, bytesText, concatBytes } from '../src/chunks.mjs';
+import { crc32, readChunks, writeChunks, FormatError, textBytes, bytesText, concatBytes } from '../src/core/chunks.mjs';
 
 const te = new TextEncoder();
 assert.equal(crc32(te.encode('123456789')), 0xCBF43926);

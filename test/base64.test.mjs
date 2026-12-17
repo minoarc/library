@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // src/base64.mjs: checked against Node's own base64.
 import assert from 'assert/strict';
-import { base64ToBytes, bytesToBase64 } from '../src/base64.mjs';
+import { base64ToBytes, bytesToBase64 } from '../src/core/base64.mjs';
 
 let seed = 7;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed & 255; };
