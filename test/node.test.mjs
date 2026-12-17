@@ -3,18 +3,22 @@
 import assert from 'assert/strict';
 import { EventEmitter } from 'events';
 import fs from 'fs';
+import http from 'http';
 import os from 'os';
 import path from 'path';
 import { MCP_PROTOCOLS, makeMcpHandler, serveMcpLines } from '../src/core/mcp.mjs';
 import { makeToolApi, schema as S } from '../src/core/tools.mjs';
 import { rootFiles } from '../src/node/root-files.mjs';
+import { bundle, compareLibrary, copyLibrary, fillPage, moduleScript } from '../src/node/build-tools.mjs';
+import { serveDir } from '../src/node/serve.mjs';
+import vm from 'vm';
 
 // node/ imports only Node's own modules, so an app copies a file of it on its own.
 const NODE = new URL('../src/node/', import.meta.url);
 for (const m of fs.readdirSync(NODE)) {
   assert.match(m, /\.mjs$/, 'node holds only ES modules');
   for (const imp of fs.readFileSync(new URL(m, NODE), 'utf8').matchAll(/^import [^;]* from '([^']+)';$/gm))
-    assert.match(imp[1], /^(node:)?(fs|path|os|url|events|crypto)$/, `node/${m} imports only Node's own modules, not ${imp[1]}`);
+    assert.match(imp[1], /^(node:)?(fs|path|os|url|events|crypto|http)$/, `node/${m} imports only Node's own modules, not ${imp[1]}`);
 }
 console.log('ok node: its modules import only Node\'s own modules');
 
@@ -100,3 +104,52 @@ const lines = written.trim().split('\n').map((l) => JSON.parse(l));
 assert.deepEqual(lines.map((l) => (Array.isArray(l) ? l.map((x) => x.id) : l.error ? l.error.code : l.id)), [1, -32700, [2], -32600, 4], 'answers in order: a ping, a parse error, a batch, an empty batch, a last line without a newline');
 assert.ok(ended, 'onEnd after the last answer');
 console.log('ok MCP stdio: lines, CRLF, parse errors, batches, a last line without a newline, in order');
+
+// ---------------------------------------------------------------- the build tools
+const app = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'minoarc-app-')));
+try {
+  const put = (f, text) => { fs.mkdirSync(path.dirname(path.join(app, f)), { recursive: true }); fs.writeFileSync(path.join(app, f), text); };
+  put('lib/b.mjs', "export const B = 2;\n");
+  put('lib/c.mjs', "import { B } from './b.mjs';\nexport function c() { return B + 1; }\n");
+  put('src/a.js', "import { c } from '../lib/c.mjs';\nexport async function a() { return c() * 10; }\n");
+  put('src/index.js', "import { B } from '../lib/b.mjs';\nimport { c } from '../lib/c.mjs';\nimport { a } from './a.js';\nconst APP = { B, c, a };\nexport default APP;\n");
+  const js = bundle(app, 'APP');
+  const g = {}; vm.runInNewContext(js, { globalThis: g });
+  assert.equal(g.APP.c(), 3);
+  assert.equal(await g.APP.a(), 30);
+  assert.deepEqual([...js.matchAll(/^\/\/ ---- (.+)$/gm)].map((m) => m[1]), ['lib/b.mjs', 'lib/c.mjs', 'src/a.js', 'src/index.js'], 'in the order index imports them');
+  put('src/a.js', "export * from './x.js';\n");
+  assert.throws(() => bundle(app, 'APP'), /src\/a\.js: "export \* from '\.\/x\.js';" is not a form scripts\/build\.mjs can join/);
+  put('src/index.js', "import { c } from '../lib/c.mjs';\nconst APP = { c };\nexport default APP;\n");
+  assert.throws(() => bundle(app, 'APP'), /lib\/c\.mjs imports lib\/b\.mjs, which src\/index\.js must import too/);
+  const m = {}; vm.runInNewContext(moduleScript(app, 'lib/b.mjs', 'MinoarcB'), { globalThis: m });
+  assert.deepEqual({ ...m.MinoarcB }, { B: 2 });
+  assert.throws(() => moduleScript(app, 'lib/c.mjs', 'X'), /imports are not joined here/);
+  put('page/index.html', '<script>/*JS*/</script><style>/*CSS*/</style>');
+  assert.equal(fillPage(app, 'page/index.html', [['/*JS*/', 'a("</script>")'], ['/*CSS*/', () => 'b{}']]), '<script>a("<\\/script>")</script><style>b{}</style>');
+  assert.throws(() => fillPage(app, 'page/index.html', [['/*NONE*/', '']]), /page\/index\.html must hold \/\*NONE\*\/ once/);
+  const lib = path.join(app, 'library');
+  put('library/core/b.mjs', 'export const B = 3;\n'); put('library/browser/s.js', 's'); put('lib/old.js', 'old');
+  assert.deepEqual(compareLibrary(app, lib, ['core/b.mjs', 'browser/s.js']).map((r) => [r.lib, !!r.same, !!r.stray]),
+    [['lib/b.mjs', false, false], ['lib/s.js', false, false], ['lib/c.mjs', false, true], ['lib/old.js', false, true]], 'differing, missing and stray copies');
+  assert.deepEqual(copyLibrary(app, lib, ['core/b.mjs', 'browser/s.js']).slice(0, 2), ['lib/b.mjs: copied from core/b.mjs', 'lib/s.js: copied from browser/s.js']);
+  assert.ok(compareLibrary(app, lib, ['core/b.mjs', 'browser/s.js']).filter((r) => !r.stray).every((r) => r.same), 'the same after copying');
+  assert.throws(() => copyLibrary(app, lib, ['core/none.mjs']), /none\.mjs is missing/);
+  console.log('ok build tools: bundle in import order, refused forms, moduleScript, fillPage, library copies compared and copied');
+
+  // ---------------------------------------------------------------- serve
+  put('dist/index.html', '<p>hi</p>'); put('dist/x.wasm', 'w'); put('secret.txt', 'no');
+  const server = serveDir(path.join(app, 'dist'), 0, { log: () => {} });
+  await new Promise((r) => server.once('listening', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const get = async (p) => { const r = await new Promise((ok) => http.get(base + p, ok)); let b = ''; for await (const c of r) b += c; return [r.statusCode, r.headers['content-type'], b]; };
+  assert.deepEqual(await get('/'), [200, 'text/html; charset=utf-8', '<p>hi</p>']);
+  assert.equal((await get('/x.wasm'))[1], 'application/wasm');
+  assert.equal((await get('/../secret.txt'))[0], 404, 'nothing outside dir');
+  assert.equal((await get('/%2e%2e/secret.txt'))[0], 404, 'nor through an encoded ..');
+  assert.equal((await get('/%E0%A4%A'))[0], 400, 'a bad escape is a 400, not a crash');
+  assert.equal((await get('/none.html'))[0], 404);
+  assert.equal(server.address().address, '127.0.0.1', 'this computer only');
+  server.close();
+  console.log('ok serve: files inside dir with their types, 127.0.0.1 only, .. refused, bad addresses answered');
+} finally { fs.rmSync(app, { recursive: true, force: true }); }

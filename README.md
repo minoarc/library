@@ -54,6 +54,8 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/browser/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `src/browser/minoarc-theme.css` | the shared look: the palette in dark and light, the page frame, header and logo, buttons (green adds, blue edits, red deletes), side panels, headings, dialogs and the footer; a page inlines it before its own CSS |
 | `src/node/root-files.mjs` | files for a local MCP server, kept inside one root folder: paths that leave it, also through a link, are refused, a tool may name the extensions it reads or writes, nothing is written through a link, and files above 64 MB are not read (`rootFiles`) |
+| `src/node/build-tools.mjs` | the apps' shared build steps: their ES modules joined into one classic script (`bundle`), a shared module as a classic script setting one global (`moduleScript`), a page's placeholders filled (`fillPage`), and their `lib/` copies of this library compared and copied (`compareLibrary`, `copyLibrary`) |
+| `src/node/serve.mjs` | serves a built page on 127.0.0.1 to try it over http (`serveDir`, or `node serve.mjs [dir] [port]`) |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
 | `scripts/build.mjs` | builds `dist/`: every file of `src/core/` and `src/browser/` (`.js`, `.mjs`, `.css`) copied unchanged to `core/` and `browser/`, `index.html` and `files.json` |
