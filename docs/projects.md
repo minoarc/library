@@ -157,8 +157,9 @@ project; they do not read the browser's database.
 
 ## Code
 
-`page/minoarc-store.js` in Voices is the store: a classic script that sets
+`browser/minoarc-store.js` in minoarc/library is the store: a classic script that sets
 `globalThis.MinoarcStore` (`open`, `newId`, `persist`, `listen`, `tell`,
 projects: `listProjects`, `getProject`, `newProject`, `renameProject`,
 `deleteProject`; files: `listFiles`, `getFile`, `putFile`, `deleteFile`,
-`countFiles`). Every Minoarc page keeps a byte-for-byte copy of it.
+`countFiles`). Every Minoarc page keeps a byte-for-byte copy of it in its
+`lib/` and inlines it.
