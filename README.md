@@ -39,6 +39,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 
 | Path | What it is |
 | --- | --- |
+| `src/core/brand.mjs` | the Minoarc mark as markup: the header logo (`MINOARC_LOGO_SVG`), the favicon (`MINOARC_FAVICON`) and the header title with the app's name (`minoarcTitle`), for a build to put into a page |
 | `src/core/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
 | `src/core/deflate.mjs` | deflate decompression and compression with the zlib and gzip wrappers, for PNG pictures and `.vgz` logs, as an ES module (`inflate`, `zlibInflate`, `gunzip`, `deflate`, `zlibDeflate`, `adler32`, …) |
 | `src/core/png.mjs` | PNG pictures: reads every PNG (all colour types and bit depths, all row filters, interlaced, tRNS) and writes RGBA or palette PNGs, as an ES module that needs `chunks.mjs` and `deflate.mjs` beside it (`decodePng`, `encodePng`, `isPng`, `PNG_SIGNATURE`) |
@@ -55,7 +56,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/browser/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `src/browser/minoarc-theme.css` | the shared look: the palette in dark and light, the page frame, header and logo, buttons (green adds, blue edits, red deletes), side panels, headings, dialogs and the footer; a page inlines it before its own CSS |
 | `src/node/root-files.mjs` | files for a local MCP server, kept inside one root folder: paths that leave it, also through a link, are refused, a tool may name the extensions it reads or writes, nothing is written through a link, and files above 64 MB are not read (`rootFiles`) |
-| `src/node/build-tools.mjs` | the apps' shared build steps: their ES modules joined into one classic script (`bundle`), a shared module as a classic script setting one global (`moduleScript`), a page's placeholders filled (`fillPage`), and their `lib/` copies of this library compared and copied (`compareLibrary`, `copyLibrary`) |
+| `src/node/build-tools.mjs` | the apps' shared build steps: their ES modules joined into one classic script (`bundle`), a shared module as a classic script setting one global (`moduleScript`), a page's placeholders filled with scripts, styles or markup (`fillPage`), and their `lib/` copies of this library compared and copied (`compareLibrary`, `copyLibrary`) |
 | `src/node/serve.mjs` | serves a built page on 127.0.0.1 to try it over http (`serveDir`, or `node serve.mjs [dir] [port]`) |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
