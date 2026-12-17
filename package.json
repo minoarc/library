@@ -8,7 +8,7 @@
   "engines": { "node": ">=24.22.1" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node test/core.test.mjs && node test/zip.test.mjs && node test/picker.test.mjs && node test/chunks.test.mjs && node test/deflate.test.mjs && node test/png.test.mjs && node test/webmcp.test.mjs && node test/base64.test.mjs && node test/files.test.mjs && node test/kinds.test.mjs && node test/text.test.mjs && node test/tools.test.mjs && node test/node.test.mjs && node test/page.test.mjs && node test/brand.test.mjs && node test/theme.test.mjs && node test/build.test.mjs",
+    "test": "node test/core.test.mjs && node test/zip.test.mjs && node test/picker.test.mjs && node test/chunks.test.mjs && node test/deflate.test.mjs && node test/png.test.mjs && node test/webmcp.test.mjs && node test/base64.test.mjs && node test/files.test.mjs && node test/kinds.test.mjs && node test/text.test.mjs && node test/tools.test.mjs && node test/node.test.mjs && node test/page.test.mjs && node test/brand.test.mjs && node test/cli.test.mjs && node test/theme.test.mjs && node test/build.test.mjs",
     "serve": "node scripts/serve.mjs"
   }
 }

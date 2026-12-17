@@ -41,6 +41,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | --- | --- |
 | `src/core/brand.mjs` | the Minoarc mark as markup: the header logo (`MINOARC_LOGO_SVG`), the favicon (`MINOARC_FAVICON`) and the header title with the app's name (`minoarcTitle`), for a build to put into a page |
 | `src/core/chunks.mjs` | the Minoarc chunk container that `.rsng` and `.rgfx` share, CRC-32 and UTF-8 text helpers, as an ES module (`readChunks`, `writeChunks`, `crc32`, `FormatError`, …) |
+| `src/core/cli.mjs` | a converter's command line: one input, `-o`/`--output`, `-h`/`--help` and named options as flags, text or a parsing function (`parseArgs`), with `positive` and the shared `TEXT_OPTIONS`; it throws, and the converter reports |
 | `src/core/deflate.mjs` | deflate decompression and compression with the zlib and gzip wrappers, for PNG pictures and `.vgz` logs, as an ES module (`inflate`, `zlibInflate`, `gunzip`, `deflate`, `zlibDeflate`, `adler32`, …) |
 | `src/core/png.mjs` | PNG pictures: reads every PNG (all colour types and bit depths, all row filters, interlaced, tRNS) and writes RGBA or palette PNGs, as an ES module that needs `chunks.mjs` and `deflate.mjs` beside it (`decodePng`, `encodePng`, `isPng`, `PNG_SIGNATURE`) |
 | `src/core/base64.mjs` | bytes to base64 and back, also from a data URL, the same in the browser and in Node, as an ES module (`bytesToBase64`, `base64ToBytes`) |
