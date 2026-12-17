@@ -5,14 +5,14 @@ import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { build } from '../scripts/build.mjs';
+import { PARTS, build } from '../scripts/build.mjs';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'minoarc-library-'));
 try {
   const list = build(out);
-  const src = ['core', 'browser'].flatMap((part) => fs.readdirSync(new URL(`../src/${part}/`, import.meta.url))
+  const src = PARTS.flatMap((part) => fs.readdirSync(new URL(`../src/${part}/`, import.meta.url))
     .filter((n) => n.endsWith('.js') || n.endsWith('.mjs') || n.endsWith('.css')).map((n) => `${part}/${n}`));
-  assert.ok(src.some((n) => n.startsWith('core/')) && src.some((n) => n.startsWith('browser/')), 'both parts hold files');
+  assert.ok(PARTS.every((part) => src.some((n) => n.startsWith(part + '/'))), 'every part holds files');
   for (const name of src) {
     const a = fs.readFileSync(new URL('../src/' + name, import.meta.url)), b = fs.readFileSync(path.join(out, name));
     assert.ok(a.equals(b), `${name} is not copied byte for byte to the same path`);

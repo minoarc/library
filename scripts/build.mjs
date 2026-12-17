@@ -4,12 +4,14 @@
 //
 //     node scripts/build.mjs [out dir]        (npm run build)
 //
-// The source is in two parts, published as two folders:
+// The source is in three parts, published as three folders:
 //   src/core/     plain ES modules with no browser API, for pages and Node alike
 //                 (https://minoarc.com/library/core/<file>.mjs)
 //   src/browser/  what needs a browser: the DOM, IndexedDB, the file dialogs,
 //                 CompressionStream, and the shared style sheet
 //                 (https://minoarc.com/library/browser/<file>)
+//   src/node/     what needs Node: the file system, for the local MCP servers
+//                 (https://minoarc.com/library/node/<file>.mjs)
 // Every .js, .mjs and .css file in them is copied to the out dir unchanged, byte for byte, so a
 // Minoarc page can load it or copy it.
 // docs/*.md are copied as they are, and page/index.html gets the list of
@@ -46,7 +48,7 @@ function firstSentence(text) {
 }
 
 // The files the library publishes: [{ name, dir, bytes, sha256, summary }], sorted by name.
-export const PARTS = ['core', 'browser'];
+export const PARTS = ['core', 'browser', 'node'];
 
 export function files() {
   const list = [];
@@ -60,7 +62,7 @@ export function files() {
     for (const name of fs.readdirSync(path.join(ROOT, 'src', part)).filter((n) => /\.(m?js|css)$/.test(n)).sort()) add(path.join('src', part), name, firstSentence);
   for (const name of fs.readdirSync(path.join(ROOT, 'docs')).filter((n) => n.endsWith('.md')).sort()) add('docs', name, (t) => (t.match(/^# (.+)$/m) || [, ''])[1]);
   const stray = fs.readdirSync(path.join(ROOT, 'src')).filter((n) => !PARTS.includes(n));
-  if (stray.length) throw new Error(`src/ holds only core/ and browser/, not ${stray.join(', ')}`);
+  if (stray.length) throw new Error(`src/ holds only core/, browser/ and node/, not ${stray.join(', ')}`);
   return list;
 }
 

@@ -7,7 +7,7 @@ need it; until then it stays in the repository that uses it.
 
 **Live:** https://minoarc.com/library/
 
-## Two parts: core and browser
+## Three parts: core, browser and node
 
 The source is split by where it can run:
 
@@ -22,6 +22,10 @@ The source is split by where it can run:
   project picker (the DOM), the file helpers (the save and open dialogs),
   zip (`CompressionStream`) and the shared style sheet. The classic scripts
   among them each set one global.
+- `src/node/` holds what needs Node itself, such as the file system: the
+  local MCP servers' root folder. Its modules import only Node's own modules
+  (`fs`, `path`), so an app copies one on its own; `test/node.test.mjs`
+  checks this.
 
 New shared code goes into `core/` whenever it can do without the browser. A
 browser-only helper goes into `browser/`, beside the core module it uses.
@@ -41,6 +45,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/core/base64.mjs` | bytes to base64 and back, also from a data URL, the same in the browser and in Node, as an ES module (`bytesToBase64`, `base64ToBytes`) |
 | `src/core/kinds.mjs` | the kinds of file a project holds (songs, graphics), which app edits each, and the addresses that open a file in its app, as an ES module with no browser API (`KINDS`, `kindOfFileName`, `fileAddress`, `readAddress`, `appUrl`) |
 | `src/core/text.mjs` | small text helpers, as an ES module with no browser API: HTML escaping, counted nouns, file sizes and dates (`escapeHtml`, `plural`, `formatSize`, `formatDate`, `formatAgo`) |
+| `src/core/mcp.mjs` | the server side of MCP for a tool API: one JSON-RPC message in, the answer out (`makeMcpHandler`: initialize, ping, tools/list, tools/call), and the stdio transport over streams handed to it (`serveMcpLines`) |
 | `src/core/tools.mjs` | an app's tool table as one API for the page, WebMCP and the MCP servers: schema builders, the input check (types, ranges, enums, lists, required and unknown fields, defaults, oneOf, with messages that name the field) and the call wrapper with its undo transaction (`schema`, `checkInput`, `makeToolApi`, `toolInfo`, `plainJson`) |
 | `src/core/webmcp.mjs` | offers an app's tool table to AI agents in the browser through WebMCP (each of its three forms so far), and turns a tool's result into MCP content, as an ES module with no browser globals, so the Node MCP servers use it too (`registerWebMcp`, `mcpContent`) |
 | `src/browser/minoarc-store.js` | the shared IndexedDB `minoarc` (projects and their files), as `globalThis.MinoarcStore` |
@@ -48,6 +53,7 @@ A Node project with no dependencies (Node 24.22.1 or later):
 | `src/browser/minoarc-files.js` | files on the person's disk, for the browser only: save through the save dialog (over the file opened, else a download, also when the dialog may not be used here), open through the open dialog (else the page's file input), and files dropped on the page, as `globalThis.MinoarcFiles` (`save`, `open`, `download`, `onDrop`) |
 | `src/browser/zip.js` | plain `.zip` writing and reading with the browser's own `CompressionStream`, as `globalThis.MinoarcZip`; used for `.rprj` project files |
 | `src/browser/minoarc-theme.css` | the shared look: the palette in dark and light, the page frame, header and logo, buttons (green adds, blue edits, red deletes), side panels, headings, dialogs and the footer; a page inlines it before its own CSS |
+| `src/node/root-files.mjs` | files for a local MCP server, kept inside one root folder: paths that leave it, also through a link, are refused, a tool may name the extensions it reads or writes, nothing is written through a link, and files above 64 MB are not read (`rootFiles`) |
 | `docs/projects.md` | the browser projects contract the store follows |
 | `page/index.html` | the page at minoarc.com/library/: the file list with sizes and checksums |
 | `scripts/build.mjs` | builds `dist/`: every file of `src/core/` and `src/browser/` (`.js`, `.mjs`, `.css`) copied unchanged to `core/` and `browser/`, `index.html` and `files.json` |
