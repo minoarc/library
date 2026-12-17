@@ -28,4 +28,13 @@ t = texts({ kind: 'graphics', one: 'graphics file', many: 'graphics files', date
 assert.deepEqual(t.items.map((i) => i.meta), ['3 graphics files · day 2', '1 graphics file · day 1']);
 assert.equal(t.what, 'Pick a project kept in this browser to work on its graphics files.');
 
-console.log('ok picker: 5 cases');
+// the days come from text.mjs: passed as date, or MinoarcText loaded first
+const { formatDate } = await import('../src/core/text.mjs');
+assert.throws(() => texts({ kind: 'song', one: 'song', many: 'songs', projects, counts: [] }), /pass date \(text\.mjs formatDate\), or load MinoarcText first/);
+await assert.rejects(globalThis.MinoarcPicker.ask({ store: {}, kind: 'song', one: 'song', many: 'songs' }), /pass date/, 'ask checks before it reads the store');
+globalThis.MinoarcText = { formatDate };
+t = texts({ kind: 'song', one: 'song', many: 'songs', projects: [{ id: 'a', name: 'A', updated: Date.UTC(2026, 11, 17, 12) }], counts: [{ song: 2 }] });
+assert.equal(t.items[0].meta, `2 songs · ${formatDate(Date.UTC(2026, 11, 17, 12))}`);
+delete globalThis.MinoarcText;
+
+console.log('ok picker: 7 cases, the days from text.mjs');
