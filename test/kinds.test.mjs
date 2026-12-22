@@ -3,9 +3,12 @@
 import assert from 'assert/strict';
 import { KINDS, MINOARC_SITE, appUrl, fileAddress, kindOfFileName, readAddress } from '../src/core/kinds.mjs';
 
-assert.deepEqual(Object.keys(KINDS), ['song', 'graphics']);
+assert.deepEqual(Object.keys(KINDS), ['song', 'layer', 'graphics']);
 assert.equal(KINDS.song.app, 'voices');
 assert.equal(KINDS.graphics.app, 'pixels');
+assert.equal(KINDS.layer.app, 'layers');
+assert.equal(kindOfFileName('world.RLAY'), 'layer');
+assert.equal(appUrl('layer', {project:'p1',file:'l1'}), 'https://minoarc.com/layers/?project=p1&layer=l1');
 assert.equal(KINDS.graphics.many, 'graphics files');
 for (const k of Object.values(KINDS)) for (const f of ['label', 'plural', 'one', 'many', 'folder', 'ext', 'app', 'appName', 'param']) assert.equal(typeof k[f], 'string', f);
 console.log('ok the kinds: songs in Voices, graphics in Pixels');
@@ -30,6 +33,6 @@ assert.equal(appUrl('graphics', { project: 'p1', file: 'g1', site: 'http://127.0
 assert.equal(appUrl('graphics'), MINOARC_SITE + 'pixels/');
 console.log('ok the address of an app, on the live site or another');
 
-assert.throws(() => fileAddress('picture', 'p', 'f'), /There is no file kind "picture" \(the kinds are song, graphics\)/);
+assert.throws(() => fileAddress('picture', 'p', 'f'), /There is no file kind "picture" \(the kinds are song, layer, graphics\)/);
 assert.throws(() => appUrl('toString'), /no file kind/);
 console.log('ok an unknown kind is refused');
