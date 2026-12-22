@@ -11,7 +11,7 @@ repositories on the same day.
 
 A **project** is a named folder of work kept in the browser. It holds any
 number of **files**: songs (`.rsng`, made in Voices) and graphics
-(`.rgfx`, made in Pixels), and later other kinds. A project made in one page
+(`.rgfx`, made in Pixels), and tile layers (`.rlay`, made in Layers). A project made in one page
 shows up in every other one. The kinds, and the app that edits each, are
 listed once, in `src/core/kinds.mjs` (`KINDS`).
 
@@ -19,12 +19,13 @@ listed once, in `src/core/kinds.mjs` (`KINDS`).
 IndexedDB "minoarc"  (on minoarc.com, shared by every Minoarc page)
 ├── projects   { id, name, created, updated }
 └── files      { id, project, kind, name, fileName, bytes, dirty, view, handle, created, updated }
-                 kind: "song" (.rsng, Voices) | "graphics" (.rgfx, Pixels) | …
+                 kind: "song" (.rsng, Voices) | "graphics" (.rgfx, Pixels) | "layer" (.rlay, Layers) | …
 
 https://minoarc.com/voices/                         → pick or make a project
 https://minoarc.com/voices/?project=k3x9q2fa        → its newest song
 https://minoarc.com/voices/?project=k3x9q2fa&song=7mwd4c1z
 https://minoarc.com/pixels/?project=k3x9q2fa&graphics=p0v8n6ts
+https://minoarc.com/layers/?project=k3x9q2fa&layer=8h7d4wk9
 ```
 
 ## Storage
@@ -46,10 +47,10 @@ stores. Nothing else in it; no `localStorage` for work.
 |---|---|---|
 | `id` | string | as for projects |
 | `project` | string | the project's id |
-| `kind` | string | `"song"` or `"graphics"`; a page lists and opens only its own kinds and leaves the others untouched |
+| `kind` | string | `"song"`, `"graphics"` or `"layer"`; a page lists and opens only its own kinds and leaves the others untouched |
 | `name` | string | shown in the page's list (a song's own name, a graphics file's name) |
 | `fileName` | string | the name it gets when saved to disk, e.g. `theme.rsng` |
-| `bytes` | Uint8Array | the whole file, exactly as saved to disk (`.rsng`, `.rgfx`) |
+| `bytes` | Uint8Array | the whole file, exactly as saved to disk (`.rsng`, `.rgfx`, `.rlay`) |
 | `dirty` | boolean | changed since last saved to disk |
 | `view` | object | the owning page's own state (cursor, zoom, selected tab …); plain JSON, only the owning page reads it |
 | `handle` | FileSystemFileHandle or null | the disk file it was opened from or saved to, so Save writes there again (the browser may ask once for permission after a reload) |
@@ -59,7 +60,7 @@ Rules:
 
 - A page writes a file record about 0.4 s after the last change (debounced),
   and at once on `pagehide`. It writes the whole record.
-- A page never reads or changes another kind's `bytes` or `view`. Deleting a
+- A page writes only its own kind's `bytes` and `view`. Layers reads project graphics (`.rgfx`) for its tile sources; it never changes those graphics. Deleting a
   project deletes all its files, of every kind, so the delete dialog says how
   many of each kind go with it.
 - Opening the database: `indexedDB.open('minoarc', 1)`; `onupgradeneeded`
@@ -96,6 +97,7 @@ Every page shows the same dialog: `src/browser/minoarc-picker.js` in minoarc/lib
 `MinoarcPicker.ask({ kind, one, many, unknown })`, which resolves with the
 project picked or made (Voices: `kind: 'song'`, `one: 'song'`, `many: 'songs'`;
 Pixels: `kind: 'graphics'`, `one: 'graphics file'`, `many: 'graphics files'`;
+Layers: `kind: 'layer'`, `one: 'layer'`, `many: 'layers'`;
 the nouns are `KINDS[kind].one` and `.many` in `src/core/kinds.mjs`).
 
 Renaming, deleting, exporting and importing projects belong to the project
@@ -108,6 +110,7 @@ bookmark or a second tab lands in the same place:
 
 - Voices: `?project=<id>&song=<id>`
 - Pixels: `?project=<id>&graphics=<id>`
+- Layers: `?project=<id>&layer=<id>`
 
 `src/core/kinds.mjs` writes and reads these: `fileAddress(kind, project, file,
 search)`, `readAddress(kind, search)`, and `appUrl(kind, { project, file })`
@@ -123,7 +126,7 @@ Choosing one switches to it (the undo history goes with the song it belongs
 to; a switch starts a fresh history). A delete button (red) beside it removes
 the current song after a dialog.
 
-The studio does the same with its own header and graphics files.
+Pixels and Layers do the same with graphics and individual layer files. Layers references graphics by file name and image name/ordinal, and keeps a four-slot presentation arrangement (back to front) in its editor view rather than in the layer file.
 
 File buttons in a project:
 
